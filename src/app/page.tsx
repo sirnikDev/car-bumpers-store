@@ -78,8 +78,30 @@ const products = [
   },
 ];
 
+// Define types
+type Product = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  carModel: string;
+  carYear: string;
+  condition: string;
+  stock: number;
+  image: string;
+  featured: boolean;
+};
+
+type CartItem = {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string;
+};
+
 export default function Home() {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -88,7 +110,7 @@ export default function Home() {
   const carModels = ['all', ...new Set(products.map(p => p.carModel))];
 
   // Filter products
-  const filteredProducts = products.filter(product => {
+  const filteredProducts = products.filter((product: Product) => {
     const matchesModel = selectedModel === 'all' || product.carModel === selectedModel;
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           product.carModel.toLowerCase().includes(searchTerm.toLowerCase());
@@ -96,7 +118,7 @@ export default function Home() {
   });
 
   // Add to cart
-  const addToCart = (product) => {
+  const addToCart = (product: Product) => {
     const existing = cart.find(item => item.productId === product.id);
     if (existing) {
       setCart(cart.map(item =>
@@ -117,7 +139,7 @@ export default function Home() {
   };
 
   // Update quantity
-  const updateQuantity = (productId, quantity) => {
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
       setCart(cart.filter(item => item.productId !== productId));
     } else {
@@ -193,7 +215,7 @@ export default function Home() {
         {/* Filters */}
         <div className="mb-8 flex items-center gap-4 overflow-x-auto pb-2">
           <Filter size={20} className="text-gray-600" />
-          {carModels.map(model => (
+          {carModels.map((model: string) => (
             <button
               key={model}
               onClick={() => setSelectedModel(model)}
@@ -210,7 +232,7 @@ export default function Home() {
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => (
+          {filteredProducts.map((product: Product) => (
             <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <img src={product.image} alt={product.name} className="w-full h-48 object-cover" />
               <div className="p-4">
@@ -255,7 +277,7 @@ export default function Home() {
                   <p className="text-center text-gray-500 mt-8">Your cart is empty</p>
                 ) : (
                   <div className="space-y-4">
-                    {cart.map((item) => (
+                    {cart.map((item: CartItem) => (
                       <div key={item.productId} className="flex gap-4 border-b pb-4">
                         <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded" />
                         <div className="flex-1">
